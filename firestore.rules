@@ -1,0 +1,63 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper check for string size and Alphanumeric ID format
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    
+    // Project Entity Validator (anti-poisoning validator)
+    function isValidProject(data) {
+      return data.keys().hasAll(['id', 'name', 'slogan', 'description'])
+        && data.id is string && data.id.size() <= 100
+        && data.name is string && data.name.size() <= 200
+        && data.slogan is string && data.slogan.size() <= 300
+        && data.description is string && data.description.size() <= 1000
+        && (!('fullDescription' in data) || (data.fullDescription is string && data.fullDescription.size() <= 4000))
+        && (!('icon' in data) || (data.icon is string && data.icon.size() <= 100))
+        && (!('color' in data) || (data.color is string && data.color.size() <= 100))
+        && (!('features' in data) || data.features is list);
+    }
+    
+    // Survey Response Entity Validator
+    function isValidSurveyResponse(data) {
+      return data.keys().hasAll(['projectId', 'answers'])
+        && data.projectId is string && data.projectId.size() <= 100
+        && data.answers is map
+        && (!('q1_rating' in data.answers) || (data.answers.q1_rating is int || data.answers.q1_rating is float))
+        && (!('q2_useIt' in data.answers) || data.answers.q2_useIt is bool)
+        && (!('q3_suggestions' in data.answers) || (data.answers.q3_suggestions is string && data.answers.q3_suggestions.size() <= 2000))
+        && (!('q4_email' in data.answers) || (data.answers.q4_email is string && data.answers.q4_email.size() <= 256));
+    }
+    
+    // Rule for Projects Collection
+    match /projects/{projectId} {
+      allow read: if true;
+      allow create, update: if isValidId(projectId) && isValidProject(request.resource.data);
+      allow delete: if true; // Enabled for bypass-administrative operations
+    }
+    
+    // Rule for Survey Responses Collection
+    match /responses/{responseId} {
+      allow read: if true;
+      allow create, update: if isValidId(responseId) && isValidSurveyResponse(request.resource.data);
+      allow delete: if true;
+    }
+
+    // Rule for blocked_ips Collection
+    match /blocked_ips/{ip} {
+      allow read, write: if true;
+    }
+
+    // Rule for security_alerts Collection
+    match /security_alerts/{alertId} {
+      allow read, write: if true;
+    }
+
+    // Rule for app_settings Collection
+    match /app_settings/{configId} {
+      allow read, write: if true;
+    }
+  }
+}

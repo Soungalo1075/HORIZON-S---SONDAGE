@@ -1,0 +1,56 @@
+{
+  "entities": {
+    "Project": {
+      "title": "Project",
+      "description": "An educational startup project or application currently being validated by Horizon S.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "slogan": { "type": "string" },
+        "description": { "type": "string" },
+        "fullDescription": { "type": "string" },
+        "icon": { "type": "string" },
+        "color": { "type": "string" },
+        "features": { "type": "array" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "name", "description"]
+    },
+    "SurveyResponse": {
+      "title": "SurveyResponse",
+      "description": "A customized user-submitted survey response validating a specific project.",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string" },
+        "answers": { "type": "object" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["projectId", "answers"]
+    },
+    "AppSetting": {
+      "title": "AppSetting",
+      "description": "Customized brand name and logo image configured by administrators.",
+      "type": "object",
+      "properties": {
+        "logoImage": { "type": "string" },
+        "logoText": { "type": "string" }
+      },
+      "required": ["logoImage", "logoText"]
+    }
+  },
+  "firestore": {
+    "/projects/{projectId}": {
+      "schema": "Project",
+      "description": "Collection of projects seeking active community feedback."
+    },
+    "/responses/{responseId}": {
+      "schema": "SurveyResponse",
+      "description": "Feedback and voting responses registered by users."
+    },
+    "/app_settings/{configId}": {
+      "schema": "AppSetting",
+      "description": "Dynamic branding parameters including title and logo images."
+    }
+  }
+}

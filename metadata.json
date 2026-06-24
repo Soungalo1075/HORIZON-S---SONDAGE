@@ -1,0 +1,6 @@
+{
+  "name": "Horizon S",
+  "description": "Plateforme moderne de validation de projets innovants pour recueillir l'intérêt du public, analyser les besoins et afficher les données dans un tableau de bord professionnel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
