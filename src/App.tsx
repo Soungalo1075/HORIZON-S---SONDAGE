@@ -44,16 +44,45 @@ export default function App() {
   }, []);
 
   // Navigation Routing States
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [projects, setProjects] = useState<Project[]>(() => {
+    const cached = localStorage.getItem('hs_cached_projects');
+    if (cached) {
+      try {
+        return JSON.parse(cached);
+      } catch (e) {
+        // ignore
+      }
+    }
+    return [];
+  });
+  const [loading, setLoading] = useState<boolean>(() => {
+    const cached = localStorage.getItem('hs_cached_projects');
+    if (cached) {
+      try {
+        const parsed = JSON.parse(cached);
+        if (parsed && parsed.length > 0) {
+          return false; // If we have cached projects, we do not block the UI with a full page loader!
+        }
+      } catch (e) {
+        // ignore
+      }
+    }
+    return true;
+  });
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [surveyActiveProject, setSurveyActiveProject] = useState<Project | null>(null);
   const [isAdminViewActive, setIsAdminViewActive] = useState<boolean>(false);
   const [aboutModalTab, setAboutModalTab] = useState<'vision' | 'sondage' | null>(null);
   
   // Real-time metrics
-  const [totalVotes, setTotalVotes] = useState<number>(12); // Fallback starter value
-  const [interestRate, setInterestRate] = useState<number>(84.5); // Fallback starter value
+  const [totalVotes, setTotalVotes] = useState<number>(() => {
+    const cached = localStorage.getItem('hs_cached_total_votes');
+    return cached ? Number(cached) : 12;
+  });
+  const [interestRate, setInterestRate] = useState<number>(() => {
+    const cached = localStorage.getItem('hs_cached_interest_rate');
+    return cached ? Number(cached) : 84.5;
+  });
   
   // High Impact Floating Success Notification state
   const [showSubmissionSuccess, setShowSubmissionSuccess] = useState<boolean>(false);
@@ -118,20 +147,34 @@ export default function App() {
   const loadProjectsCatalogue = async () => {
     if (isBanned) return;
     try {
-      setLoading(true);
+      if (projects.length === 0) {
+        setLoading(true);
+      }
       const catalogue = await getProjects();
       setProjects(catalogue);
+      localStorage.setItem('hs_cached_projects', JSON.stringify(catalogue));
       
-      const responses = await getSurveyResponses();
-      if (responses && responses.length > 0) {
-        setTotalVotes(responses.length);
-        const yesUseCount = responses.filter(r => r.answers?.q2_useIt === true).length;
-        const rate = Math.round((yesUseCount / responses.length) * 100);
-        setInterestRate(rate || 85);
-      } else {
-        setTotalVotes(0);
-        setInterestRate(0);
-      }
+      // Fetch responses and stats in the background so it doesn't block the UI rendering
+      getSurveyResponses().then(responses => {
+        if (responses && responses.length > 0) {
+          const votes = responses.length;
+          setTotalVotes(votes);
+          localStorage.setItem('hs_cached_total_votes', String(votes));
+          
+          const yesUseCount = responses.filter(r => r.answers?.q2_useIt === true).length;
+          const rate = Math.round((yesUseCount / responses.length) * 100);
+          const finalRate = rate || 85;
+          setInterestRate(finalRate);
+          localStorage.setItem('hs_cached_interest_rate', String(finalRate));
+        } else {
+          setTotalVotes(0);
+          setInterestRate(0);
+          localStorage.setItem('hs_cached_total_votes', '0');
+          localStorage.setItem('hs_cached_interest_rate', '0');
+        }
+      }).catch(err => {
+        console.error("Could not fetch survey responses for stats", err);
+      });
     } catch (e) {
       console.error("Could not sync catalogue with Firestore", e);
     } finally {

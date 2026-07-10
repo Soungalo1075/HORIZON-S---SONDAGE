@@ -60,7 +60,6 @@ interface AdminPanelProps {
   logoText: string;
   onLogoChange: (logoImage: string, logoText: string) => void;
 }
-
 // Master Whitelist of emails that can log in
 const ADMIN_WHITELIST = [
   'soungalod569@gmail.com'
@@ -140,11 +139,16 @@ export default function AdminPanel({ onClose, userEmail: externalUserEmail, logo
 
   // Dynamic Logo customization states
   const [tempLogoText, setTempLogoText] = useState<string>(logoText || 'Horizon S');
+  const [tempLogoImage, setTempLogoImage] = useState<string>(logoImage || '');
   const [isSavingLogo, setIsSavingLogo] = useState<boolean>(false);
 
   useEffect(() => {
     setTempLogoText(logoText);
   }, [logoText]);
+
+  useEffect(() => {
+    setTempLogoImage(logoImage);
+  }, [logoImage]);
 
   // Downscale loaded logo to save bandwidth and fit inside 1MB Firestore limits perfectly
   const resizeLogoImage = (base64Str: string): Promise<string> => {
@@ -194,8 +198,10 @@ export default function AdminPanel({ onClose, userEmail: externalUserEmail, logo
       if (b64) {
         try {
           const resized = await resizeLogoImage(b64);
+          setTempLogoImage(resized);
           onLogoChange(resized, tempLogoText);
         } catch (err) {
+          setTempLogoImage(b64);
           onLogoChange(b64, tempLogoText);
         }
       }
@@ -206,8 +212,8 @@ export default function AdminPanel({ onClose, userEmail: externalUserEmail, logo
   const handleSaveBranding = async () => {
     try {
       setIsSavingLogo(true);
-      await saveLogoConfig(logoImage, tempLogoText);
-      onLogoChange(logoImage, tempLogoText);
+      await saveLogoConfig(tempLogoImage, tempLogoText);
+      onLogoChange(tempLogoImage, tempLogoText);
       alert("Identité visuelle enregistrée avec succès !");
     } catch (err) {
       alert("Erreur lors de l'enregistrement de l'identité : " + String(err));
@@ -223,6 +229,7 @@ export default function AdminPanel({ onClose, userEmail: externalUserEmail, logo
         await saveLogoConfig('', 'Horizon S');
         onLogoChange('', 'Horizon S');
         setTempLogoText('Horizon S');
+        setTempLogoImage('');
         alert("Identité réinitialisée avec succès !");
       } catch (err) {
         alert("Erreur de réinitialisation : " + String(err));
@@ -729,7 +736,7 @@ export default function AdminPanel({ onClose, userEmail: externalUserEmail, logo
           <div className="text-center space-y-2">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0D1B2A] border border-slate-700/30 overflow-hidden shadow-md">
               <img 
-                src={logoImage || poodleLogo} 
+                src={tempLogoImage || poodleLogo} 
                 alt="Horizon S Logo" 
                 className="h-full w-full object-cover"
                 referrerPolicy="no-referrer"
@@ -786,14 +793,14 @@ export default function AdminPanel({ onClose, userEmail: externalUserEmail, logo
           <div className="flex items-center space-x-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0D1B2A] border border-slate-700/50 overflow-hidden">
               <img 
-                src={logoImage || poodleLogo} 
+                src={tempLogoImage || poodleLogo} 
                 alt="Horizon S Logo" 
                 className="h-full w-full object-cover"
                 referrerPolicy="no-referrer"
               />
             </div>
             <div>
-              <span className="font-display font-bold tracking-tight text-white block">{logoText || "Horizon S"}</span>
+              <span className="font-display font-bold tracking-tight text-white block">{tempLogoText || "Horizon S"}</span>
               <p className="text-[10px] text-slate-400 font-semibold tracking-wider uppercase">Console Admin</p>
             </div>
           </div>
@@ -1878,7 +1885,7 @@ export default function AdminPanel({ onClose, userEmail: externalUserEmail, logo
                       <div className="flex items-center space-x-3.5 p-3.5 rounded-xl bg-slate-50 border border-slate-100">
                         <div className="relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-lg bg-[#0D1B2A] border border-slate-250 shrink-0">
                           <img 
-                            src={logoImage || poodleLogo} 
+                            src={tempLogoImage || poodleLogo} 
                             alt="Brand Preview Logo" 
                             className="h-full w-full object-cover"
                             referrerPolicy="no-referrer"

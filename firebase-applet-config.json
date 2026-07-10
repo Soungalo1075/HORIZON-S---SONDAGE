@@ -1,10 +1,10 @@
 {
-  "projectId": "prefab-nimbus-9tpfc",
-  "appId": "1:980044570775:web:0bd57c3e35cad8998b09d2",
-  "apiKey": "AIzaSyCYcvGbPOvsHv1MA7rB4PkMu_nL4VGRom0",
-  "authDomain": "prefab-nimbus-9tpfc.firebaseapp.com",
-  "firestoreDatabaseId": "ai-studio-d092646b-3fae-4abb-9093-b3e17469a78b",
-  "storageBucket": "prefab-nimbus-9tpfc.firebasestorage.app",
-  "messagingSenderId": "980044570775",
-  "measurementId": ""
+  "projectId": "sondage-c63a9",
+  "appId": "1:482380768812:web:3b1e69602dcc288abad389",
+  "apiKey": "AIzaSyBSzrfVPJfkFcvNJRELbLW0bjwuQ6Rp9Fs",
+  "authDomain": "sondage-c63a9.firebaseapp.com",
+  "firestoreDatabaseId": "(default)",
+  "storageBucket": "sondage-c63a9.firebasestorage.app",
+  "messagingSenderId": "482380768812",
+  "measurementId": "G-K8WT4LYCQ4"
 }

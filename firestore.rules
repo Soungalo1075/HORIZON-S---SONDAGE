@@ -34,30 +34,31 @@ service cloud.firestore {
     // Rule for Projects Collection
     match /projects/{projectId} {
       allow read: if true;
-      allow create, update: if isValidId(projectId) && isValidProject(request.resource.data);
-      allow delete: if true; // Enabled for bypass-administrative operations
+      allow create, update: if request.auth != null && request.auth.token.admin == true && isValidId(projectId) && isValidProject(request.resource.data);
+      allow delete: if false;
     }
     
     // Rule for Survey Responses Collection
     match /responses/{responseId} {
-      allow read: if true;
-      allow create, update: if isValidId(responseId) && isValidSurveyResponse(request.resource.data);
-      allow delete: if true;
+      allow read: if request.auth != null && request.auth.token.admin == true;
+      allow create: if isValidId(responseId) && isValidSurveyResponse(request.resource.data);
+      allow update: if request.auth != null && request.auth.token.admin == true && isValidSurveyResponse(request.resource.data);
+      allow delete: if false;
     }
 
     // Rule for blocked_ips Collection
     match /blocked_ips/{ip} {
-      allow read, write: if true;
+      allow read, write: if request.auth != null && request.auth.token.admin == true;
     }
 
     // Rule for security_alerts Collection
     match /security_alerts/{alertId} {
-      allow read, write: if true;
+      allow read, write: if request.auth != null && request.auth.token.admin == true;
     }
 
     // Rule for app_settings Collection
     match /app_settings/{configId} {
-      allow read, write: if true;
+      allow read, write: if request.auth != null && request.auth.token.admin == true;
     }
   }
 }
